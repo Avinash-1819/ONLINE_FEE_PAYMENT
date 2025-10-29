@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Student Dashboard - Fee Payment System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #4e54c8, #8f94fb); min-height: 100vh; }
+        .card-glass { background: rgba(255,255,255,0.95); border-radius: 20px; padding: 2rem; margin: 1rem 0; }
+        .stat-card { background: white; border-radius: 15px; padding: 1.5rem; text-align: center; transition: transform 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .student-action { background: linear-gradient(135deg, #28a745, #20c997); border: none; border-radius: 15px; padding: 1rem; color: white; text-decoration: none; display: block; transition: transform 0.3s; }
+        .student-action:hover { transform: scale(1.05); color: white; }
+        .pending-fee { background: linear-gradient(135deg, #ffc107, #f39c12); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg" style="background: linear-gradient(135deg, #4e54c8, #8f94fb);">
+        <div class="container">
+            <a class="navbar-brand text-white" href="/student/dashboard"><i class="fas fa-user-graduate me-2"></i>Student Portal</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white" href="/student/dashboard">Dashboard</a>
+                <a class="nav-link text-white" href="/student/fees">My Fees</a>
+                <a class="nav-link text-white" href="/login">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mt-4">
+        <div class="card-glass">
+            <h2><i class="fas fa-user-graduate me-2"></i>Student Dashboard</h2>
+            <p>Welcome back, John Doe! Manage your fee payments and view your academic financial status.</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-calculator fa-2x text-primary mb-2"></i>
+                    <h4>₹63,000</h4>
+                    <p>Total Fees</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h4>₹45,000</h4>
+                    <p>Paid Amount</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                    <h4>₹18,000</h4>
+                    <p>Pending Amount</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card-glass">
+                    <h5><i class="fas fa-exclamation-circle me-2 text-warning"></i>Pending Payments</h5>
+                    
+                    <div class="pending-fee">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h6 class="mb-1"><i class="fas fa-book-open me-2"></i>Library Fee</h6>
+                                <small>Due: 28 Feb 2024</small>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>₹5,000</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-light btn-sm" onclick="payNow('Library Fee', 5000)">
+                                    <i class="fas fa-credit-card me-1"></i>Pay Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pending-fee">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h6 class="mb-1"><i class="fas fa-flask me-2"></i>Laboratory Fee</h6>
+                                <small>Due: 15 Mar 2024</small>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>₹8,000</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-light btn-sm" onclick="payNow('Laboratory Fee', 8000)">
+                                    <i class="fas fa-credit-card me-1"></i>Pay Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pending-fee">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h6 class="mb-1"><i class="fas fa-running me-2"></i>Sports Fee</h6>
+                                <small>Due: 15 Feb 2024</small>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>₹2,000</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-light btn-sm" onclick="payNow('Sports Fee', 2000)">
+                                    <i class="fas fa-credit-card me-1"></i>Pay Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pending-fee">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h6 class="mb-1"><i class="fas fa-clipboard-check me-2"></i>Examination Fee</h6>
+                                <small>Due: 30 Apr 2024</small>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>₹3,000</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-light btn-sm" onclick="payNow('Examination Fee', 3000)">
+                                    <i class="fas fa-credit-card me-1"></i>Pay Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-glass">
+                    <h5><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                    <div class="d-grid gap-2">
+                        <a href="/student/fees" class="student-action">
+                            <i class="fas fa-money-bill fa-2x mb-2 d-block"></i>
+                            <strong>View All Fees</strong><br>
+                            <small>Complete Fee Structure</small>
+                        </a>
+                        <a href="#" class="student-action" style="background: linear-gradient(135deg, #4e54c8, #8f94fb);" onclick="viewHistory()">
+                            <i class="fas fa-history fa-2x mb-2 d-block"></i>
+                            <strong>Payment History</strong><br>
+                            <small>View Past Transactions</small>
+                        </a>
+                        <a href="#" class="student-action" style="background: linear-gradient(135deg, #dc3545, #e74c3c);" onclick="downloadReceipts()">
+                            <i class="fas fa-file-pdf fa-2x mb-2 d-block"></i>
+                            <strong>Download Receipts</strong><br>
+                            <small>Get Payment Receipts</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-glass">
+            <h5><i class="fas fa-chart-line me-2"></i>Payment Progress</h5>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>Overall Payment Progress</span>
+                            <span>71.4%</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" style="width: 71.4%"></div>
+                        </div>
+                    </div>
+                    <small class="text-muted">₹45,000 of ₹63,000 completed</small>
+                </div>
+                <div class="col-md-4">
+                    <canvas id="progressChart" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Progress Chart
+        const ctx = document.getElementById('progressChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid', 'Pending'],
+                datasets: [{
+                    data: [45000, 18000],
+                    backgroundColor: ['#28a745', '#ffc107']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+        
+        function payNow(category, amount) {
+            if (confirm(`Pay ₹${amount.toLocaleString()} for ${category}?`)) {
+                window.location.href = '/student/fees';
+            }
+        }
+        
+        function viewHistory() {
+            alert('Payment History:\n\n• Tuition Fee - ₹45,000 (Paid)\n• Previous semester fees - ₹25,000 (Paid)');
+        }
+        
+        function downloadReceipts() {
+            alert('Downloading all available receipts...');
+        }
+    </script>
+</body>
+</html>

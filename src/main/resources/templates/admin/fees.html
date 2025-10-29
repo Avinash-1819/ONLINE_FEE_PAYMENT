@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Fees - Online Fee Payment System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-graduation-cap me-2"></i>Fee Payment System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mt-4">
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card-glass slide-in-left">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-2">
+                                <i class="fas fa-cog text-primary me-2"></i>
+                                Fee Management
+                            </h2>
+                            <p class="text-muted mb-0">Create and manage fee structures</p>
+                        </div>
+                        <button class="btn btn-main" data-bs-toggle="modal" data-bs-target="#addFeeModal">
+                            <i class="fas fa-plus me-2"></i>Add New Fee
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Fee Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card slide-in-left" style="animation-delay: 0.1s;">
+                    <div class="stat-icon">
+                        <i class="fas fa-list text-primary"></i>
+                    </div>
+                    <div class="stat-number" th:text="${totalCategories ?: '0'}">5</div>
+                    <div class="stat-label">Fee Categories</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card slide-in-left" style="animation-delay: 0.2s;">
+                    <div class="stat-icon">
+                        <i class="fas fa-rupee-sign text-success"></i>
+                    </div>
+                    <div class="stat-number" th:text="${totalAmount ?: '₹0'}">₹63,000</div>
+                    <div class="stat-label">Total Amount</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card slide-in-left" style="animation-delay: 0.3s;">
+                    <div class="stat-icon">
+                        <i class="fas fa-users text-info"></i>
+                    </div>
+                    <div class="stat-number" th:text="${totalStudents ?: '0'}">150</div>
+                    <div class="stat-label">Students</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card slide-in-left" style="animation-delay: 0.4s;">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line text-warning"></i>
+                    </div>
+                    <div class="stat-number" th:text="${collectionRate ?: '0%'}">78%</div>
+                    <div class="stat-label">Collection Rate</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Fee Structure Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card-glass slide-in-left">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-table text-primary me-2"></i>
+                            Fee Structure
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <div class="input-group" style="width: 300px;">
+                                <span class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" class="form-control table-search" placeholder="Search fees...">
+                            </div>
+                            <button class="btn btn-outline-success" onclick="exportToCSV('feeTable', 'fee-structure.csv')">
+                                <i class="fas fa-file-csv"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="exportToPDF('feeTable', 'fee-structure.pdf')">
+                                <i class="fas fa-file-pdf"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover data-table" id="feeTable">
+                            <thead>
+                                <tr>
+                                    <th data-sort="id">#</th>
+                                    <th data-sort="category">Category</th>
+                                    <th data-sort="amount">Amount</th>
+                                    <th data-sort="due_date">Due Date</th>
+                                    <th data-sort="status">Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="fee, iterStat : ${fees}">
+                                    <td th:text="${iterStat.count}">1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0 me-3">
+                                                <i class="fas fa-book text-primary" th:if="${fee.category.contains('Tuition')}"></i>
+                                                <i class="fas fa-book-open text-info" th:if="${fee.category.contains('Library')}"></i>
+                                                <i class="fas fa-flask text-success" th:if="${fee.category.contains('Lab')}"></i>
+                                                <i class="fas fa-running text-warning" th:if="${fee.category.contains('Sports')}"></i>
+                                                <i class="fas fa-clipboard-check text-danger" th:if="${fee.category.contains('Exam')}"></i>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${fee.category}">Tuition Fee</strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success" th:text="'₹' + ${fee.amount}">₹45,000</strong>
+                                    </td>
+                                    <td th:text="${#temporals.format(fee.dueDate, 'dd MMM yyyy')}">31 Mar 2024</td>
+                                    <td>
+                                        <span class="badge badge-success" th:if="${fee.active}">Active</span>
+                                        <span class="badge badge-secondary" th:if="${!fee.active}">Inactive</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-outline-primary btn-sm" 
+                                                    onclick="editFee([[${fee.id}]], '[[${fee.category}]]', [[${fee.amount}]], '[[${fee.dueDate}]]')"
+                                                    data-bs-toggle="tooltip" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-sm" 
+                                                    onclick="deleteFee([[${fee.id}]], '[[${fee.category}]]')"
+                                                    data-bs-toggle="tooltip" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            <button class="btn btn-outline-info btn-sm" 
+                                                    onclick="viewFeeDetails([[${fee.id}]])"
+                                                    data-bs-toggle="tooltip" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Fee Modal -->
+    <div class="modal fade" id="addFeeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus me-2"></i>Add New Fee Category
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addFeeForm" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="category" class="form-label">Category Name</label>
+                            <input type="text" class="form-control" id="category" required>
+                            <div class="invalid-feedback">Please provide a category name.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">Amount (₹)</label>
+                            <input type="number" class="form-control" id="amount" min="0" step="0.01" required>
+                            <div class="invalid-feedback">Please provide a valid amount.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="dueDate" class="form-label">Due Date</label>
+                            <input type="date" class="form-control" id="dueDate" required>
+                            <div class="invalid-feedback">Please provide a due date.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description (Optional)</label>
+                            <textarea class="form-control" id="description" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-main" onclick="saveFee()">
+                        <i class="fas fa-save me-2"></i>Save Fee
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Fee Modal -->
+    <div class="modal fade" id="editFeeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>Edit Fee Category
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editFeeForm" class="needs-validation" novalidate>
+                        <input type="hidden" id="editFeeId">
+                        <div class="mb-3">
+                            <label for="editCategory" class="form-label">Category Name</label>
+                            <input type="text" class="form-control" id="editCategory" required>
+                            <div class="invalid-feedback">Please provide a category name.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editAmount" class="form-label">Amount (₹)</label>
+                            <input type="number" class="form-control" id="editAmount" min="0" step="0.01" required>
+                            <div class="invalid-feedback">Please provide a valid amount.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editDueDate" class="form-label">Due Date</label>
+                            <input type="date" class="form-control" id="editDueDate" required>
+                            <div class="invalid-feedback">Please provide a due date.</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-main" onclick="updateFee()">
+                        <i class="fas fa-save me-2"></i>Update Fee
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2023 Online Fee Payment System. All rights reserved.</p>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        function saveFee() {
+            const form = document.getElementById('addFeeForm');
+            if (form.checkValidity()) {
+                const formData = {
+                    category: document.getElementById('category').value,
+                    amount: document.getElementById('amount').value,
+                    dueDate: document.getElementById('dueDate').value,
+                    description: document.getElementById('description').value
+                };
+                
+                fetch('/admin/api/fees', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Fee category added successfully!', 'success');
+                        bootstrap.Modal.getInstance(document.getElementById('addFeeModal')).hide();
+                        form.reset();
+                        location.reload();
+                    } else {
+                        showToast(data.message || 'Failed to add fee category', 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to add fee category. Please try again.', 'error');
+                });
+            }
+            form.classList.add('was-validated');
+        }
+        
+        function editFee(id, category, amount, dueDate) {
+            document.getElementById('editFeeId').value = id;
+            document.getElementById('editCategory').value = category;
+            document.getElementById('editAmount').value = amount;
+            document.getElementById('editDueDate').value = dueDate;
+            
+            const modal = new bootstrap.Modal(document.getElementById('editFeeModal'));
+            modal.show();
+        }
+        
+        function updateFee() {
+            const form = document.getElementById('editFeeForm');
+            if (form.checkValidity()) {
+                const formData = {
+                    id: document.getElementById('editFeeId').value,
+                    category: document.getElementById('editCategory').value,
+                    amount: document.getElementById('editAmount').value,
+                    dueDate: document.getElementById('editDueDate').value
+                };
+                
+                fetch('/admin/api/fees/' + formData.id, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Fee category updated successfully!', 'success');
+                        bootstrap.Modal.getInstance(document.getElementById('editFeeModal')).hide();
+                        location.reload();
+                    } else {
+                        showToast(data.message || 'Failed to update fee category', 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to update fee category. Please try again.', 'error');
+                });
+            }
+            form.classList.add('was-validated');
+        }
+        
+        function deleteFee(id, category) {
+            if (confirm(`Are you sure you want to delete "${category}" fee category?`)) {
+                fetch('/admin/api/fees/' + id, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Fee category deleted successfully!', 'success');
+                        location.reload();
+                    } else {
+                        showToast(data.message || 'Failed to delete fee category', 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to delete fee category. Please try again.', 'error');
+                });
+            }
+        }
+        
+        function viewFeeDetails(id) {
+            // Implementation for viewing fee details
+            showToast('Feature coming soon!', 'info');
+        }
+    </script>
+</body>
+</html>
