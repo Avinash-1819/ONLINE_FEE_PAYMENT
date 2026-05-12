@@ -320,7 +320,8 @@
         }
         
         function downloadReceipt(transactionId) {
-            alert('Receipt for transaction ' + transactionId + ' downloaded successfully!');
+            // Use backend endpoint to actually stream the PDF receipt
+            window.open('/api/receipts/' + transactionId + '/download', '_blank');
         }
     </script>
 </body>
